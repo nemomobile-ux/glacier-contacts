@@ -3,6 +3,7 @@ import QtQuick
 // The properties of the real type that the pages use
 QtObject {
     enum DetailType { NoType, PhoneNumberType, EmailAddressType, AddressType, WebsiteType, AnniversaryType, NoteType, NicknameType }
+    enum DetailLabel { NoLabel, HomeLabel, WorkLabel }
 
     property string firstName
     property string middleName

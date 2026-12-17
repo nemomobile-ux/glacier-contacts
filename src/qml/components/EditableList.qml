@@ -46,6 +46,10 @@ Repeater {
     property string editable
     // Text of a value in the field
     property var toText: value => value.toString()
+    // Value for a text of the field
+    property var fromText: text => text
+    // Type of the details, for new ones
+    property int detailType
 
     model: ListModel {
     }
@@ -57,28 +61,45 @@ Repeater {
 
         if(modelData) {
             for (var i = 0; i < modelData.length; ++i) {
-                root.model.append({ data: toText(modelData[i][editable]) })
+                root.model.append({ data: toText(modelData[i][editable]), original: i })
             }
         }
 
-        root.model.append({ data: "" })
+        root.model.append({ data: "", original: -1 })
         originalData = modelData
         isSetup = true
+        updateEdited()
     }
 
-    function modelData() {
-        var modelData = []
-
-        // the -1 here is because we want to skip the always-added empty on the
-        // end of the model.
-        for (var i = 0; i < root.model.count; ++i) {
-            var item = model.get(i).data
-            modelData.push(item)
-
+    function texts() {
+        const texts = []
+        for (let i = 0; i < root.model.count; ++i) {
+            texts.push(root.model.get(i).data)
         }
-        console.log("LOOK AT ME!", modelData)
+        return texts
+    }
 
-        return modelData;
+    // The details with the changed values. The rest of an original detail, such as its label, stays.
+    function details() {
+        const details = []
+        for (let i = 0; i < root.model.count; ++i) {
+            const row = root.model.get(i)
+            const detail = row.original >= 0 ? Object.assign({}, originalData[row.original])
+                                             : { type: detailType, label: Person.NoLabel, index: -1 }
+            detail[editable] = fromText(row.data)
+            details.push(detail)
+        }
+        return details
+    }
+
+    function removeRow(index) {
+        root.model.remove(index)
+        updateEdited()
+    }
+
+    function updateEdited() {
+        const before = Array.from(originalData || []).map(detail => toText(detail[editable]))
+        edited = JSON.stringify(texts().filter(text => text !== "")) !== JSON.stringify(before)
     }
 
     delegate: Item{
@@ -96,15 +117,10 @@ Repeater {
                 if (!root.isSetup)
                     return
 
-                root.model.get(index).data = text
+                if (root.model.get(index).data !== text)
+                    root.model.get(index).data = text
 
-                if (!root.originalData[index] && text !== "") {
-                    edited = true
-                } else if(root.originalData[index] && root.originalData[index] !== text) {
-                    edited = true
-                } else {
-                    edited = false
-                }
+                root.updateEdited()
             }
         }
 
@@ -127,9 +143,9 @@ Repeater {
                 anchors.fill: parent
                 onClicked: {
                     if (addNewButton.isAddButton) {
-                        root.model.remove(index)
+                        root.removeRow(index)
                     } else {
-                        root.model.append({ data: "" })
+                        root.model.append({ data: "", original: -1 })
                     }
                 }
             }

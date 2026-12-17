@@ -40,6 +40,7 @@ import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.contacts 1.0
 
 import "../components"
+import "../components/addresses.js" as Addresses
 import "../components/dates.js" as Dates
 
 Page {
@@ -58,7 +59,7 @@ Page {
     Connections {
         target: contact
         function onContactRemoved() {
-            reject()
+            app.pop()
         }
     }
 
@@ -164,6 +165,8 @@ Page {
 
             EditableList {
                 id: phoneRepeater
+                objectName: "phoneRepeater"
+                detailType: Person.PhoneNumberType
                 width: parent.width
                 editable: "number"
                 placeholderText: qsTr("Phones")
@@ -171,6 +174,8 @@ Page {
 
             EditableList {
                 id: emailRepeater
+                objectName: "emailRepeater"
+                detailType: Person.EmailAddressType
                 editable: "address"
                 placeholderText: qsTr("Email address")
                 width: parent.width
@@ -178,6 +183,8 @@ Page {
 
             EditableList {
                 id: websiteRepeater
+                objectName: "websiteRepeater"
+                detailType: Person.WebsiteType
                 editable: "url"
                 placeholderText: qsTr("Web site")
                 width: parent.width
@@ -213,6 +220,8 @@ Page {
 
             EditableList {
                 id: nicknameDetailsRepeater
+                objectName: "nicknameDetailsRepeater"
+                detailType: Person.NicknameType
                 editable: "nickname"
                 width: parent.width
                 placeholderText: qsTr("Nickname")
@@ -220,10 +229,13 @@ Page {
 
             EditableList {
                 id: addressDetailsRepeater
+                objectName: "addressDetailsRepeater"
+                detailType: Person.AddressType
                 width: parent.width
                 editable: "address"
-                placeholderText: qsTr("Address")
-
+                placeholderText: qsTr("Address") + " (" + qsTr("street; city; region; post code; country") + ")"
+                toText: Addresses.toText
+                fromText: Addresses.fromText
             }
 
             TextField {
@@ -236,10 +248,13 @@ Page {
 
             EditableList {
                 id: anniversaryRepeater
+                objectName: "anniversaryRepeater"
+                detailType: Person.AnniversaryType
                 editable: "originalDate"
                 placeholderText: qsTr("Anniversary") + " (2010-12-31)"
                 width: parent.width
                 toText: Dates.toText
+                fromText: Dates.fromText
             }
 
             Label {
@@ -253,6 +268,8 @@ Page {
 
             EditableList {
                 id: noteRepeater
+                objectName: "noteRepeater"
+                detailType: Person.NoteType
                 editable: "note"
                 placeholderText: qsTr("Note")
                 width: parent.width
@@ -270,6 +287,7 @@ Page {
 
             Button{
                 id: saveButton
+                objectName: "save"
                 text: qsTr("Save")
                 width: parent.width/2
                 onClicked: saveContact()
@@ -277,7 +295,8 @@ Page {
                 enabled: data_firstName.edited || data_middleName.edited || data_last.edited ||
                          data_company.edited || data_title.edited || data_role.edited || data_department.edited ||
                          data_avatar.edited || addressDetailsRepeater.edited ||  phoneRepeater.edited || emailRepeater.edited ||
-                         websiteRepeater.edited || data_birthday.edited || anniversaryRepeater.edited || noteRepeater.edited
+                         websiteRepeater.edited || data_birthday.edited || anniversaryRepeater.edited || noteRepeater.edited ||
+                         nicknameDetailsRepeater.edited
             }
 
             Button{
@@ -295,19 +314,9 @@ Page {
 
 
 
-    function modelToList(model, format_function) {
-        var details = []
-        for(var i = 0; i < model.count; i++) {
-            var item = model.get(i).data
-            details.push(format_function(item))
-        }
-        return details;
-
-    }
-
     // True if all dates can be read; a date that can't be read would be lost
     function checkDates() {
-        const texts = modelToList(anniversaryRepeater.model, text => text).concat(data_birthday.text)
+        const texts = anniversaryRepeater.texts().concat(data_birthday.text)
         return texts.every(text => text === "" || Dates.fromText(text) !== undefined)
     }
 
@@ -328,13 +337,13 @@ Page {
 
         contact.birthday = Dates.fromText(data_birthday.text)
 
-        contact.nicknameDetails = modelToList(nicknameDetailsRepeater.model, makeNicknameDetail)
-        contact.addressDetails = modelToList(addressDetailsRepeater.model, makeAddressDetail)
-        contact.phoneDetails = modelToList(phoneRepeater.model, makePhoneNumber);
-        contact.emailDetails = modelToList(emailRepeater.model, makeEmailAddress);
-        contact.websiteDetails = modelToList(websiteRepeater.model, makeWebsiteDetail)
-        contact.anniversaryDetails = modelToList(anniversaryRepeater.model, makeAnniversaryDetail)
-        contact.noteDetails = modelToList(noteRepeater.model, makeNoteDetail)
+        contact.nicknameDetails = nicknameDetailsRepeater.details()
+        contact.addressDetails = addressDetailsRepeater.details()
+        contact.phoneDetails = phoneRepeater.details()
+        contact.emailDetails = emailRepeater.details()
+        contact.websiteDetails = websiteRepeater.details()
+        contact.anniversaryDetails = anniversaryRepeater.details()
+        contact.noteDetails = noteRepeater.details()
 
         contact.recalculateDisplayLabel()
 
@@ -346,65 +355,7 @@ Page {
             console.log("[saveContact] Unable to create new contact due to missing info");
         } else {
             console.log("[saveContact] Saved contact")
-            onClicked: app.pop();
-        }
-    }
-
-    /*TODO: add types, labels and etc*/
-    function makePhoneNumber(phone) {
-        return {
-            number: phone,
-            type: Person.PhoneNumberType,
-            subTypes: 0,
-            label: 0,
-            index: -1
-        }
-    }
-
-    function makeEmailAddress(mail) {
-        return {
-            address: mail,
-            type: Person.EmailAddressType,
-            label: 0
-        }
-    }
-
-    function makeAddressDetail(address) {
-        return {
-            type: Person.AddressType,
-            label: 0,
-            address: address,
-        }
-    }
-    function makeWebsiteDetail(url) {
-        return {
-            type: Person.WebsiteType,
-            label: 0,
-            url: url,
-        }
-    }
-    function makeAnniversaryDetail(originalDate) {
-        return {
-            type: Person.AnniversaryType,
-            label: 0,
-            originalDate: Dates.fromText(originalDate)
-        }
-    }
-    function makeNoteDetail(note) {
-        return {
-            type: Person.NoteType,
-            label: 0,
-            note: note
-        }
-    }
-
-    function makeNicknameDetail(nickname) {
-        return {
-            type: Person.NicknameType,
-            label: 0,
-            nickname: nickname
+            app.pop()
         }
     }
 }
-
-
