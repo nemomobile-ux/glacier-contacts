@@ -40,6 +40,7 @@ import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.contacts 1.0
 
 import "../components"
+import "../components/dates.js" as Dates
 
 Page {
     id: newContactViewPage
@@ -81,7 +82,7 @@ Page {
         data_title.text = contact.title
         data_role.text = contact.role
         data_department.text = contact.department
-        data_birthday.text = contact.birthday
+        data_birthday.text = Dates.toText(contact.birthday)
 
         emailRepeater.setModelData(contact.emailDetails)
         phoneRepeater.setModelData(contact.phoneDetails)
@@ -227,16 +228,27 @@ Page {
 
             TextField {
                 id: data_birthday
-                property bool edited: text !== contact.birthday
+                objectName: "birthday"
+                property bool edited: text !== Dates.toText(contact.birthday)
                 width: parent.width
-                placeholderText: qsTr("Birthday")
+                placeholderText: qsTr("Birthday") + " (1990-12-31)"
             }
 
             EditableList {
                 id: anniversaryRepeater
                 editable: "originalDate"
-                placeholderText: qsTr("Anniversary")
+                placeholderText: qsTr("Anniversary") + " (2010-12-31)"
                 width: parent.width
+                toText: Dates.toText
+            }
+
+            Label {
+                id: dateHint
+                objectName: "dateHint"
+                width: parent.width
+                wrapMode: Text.Wrap
+                visible: false
+                text: qsTr("Write the dates as year-month-day, for example 1990-12-31.")
             }
 
             EditableList {
@@ -293,7 +305,18 @@ Page {
 
     }
 
+    // True if all dates can be read; a date that can't be read would be lost
+    function checkDates() {
+        const texts = modelToList(anniversaryRepeater.model, text => text).concat(data_birthday.text)
+        return texts.every(text => text === "" || Dates.fromText(text) !== undefined)
+    }
+
     function saveContact() {
+        dateHint.visible = !checkDates()
+        if (dateHint.visible) {
+            return
+        }
+
         contact.firstName = data_firstName.text
         contact.middleName = data_middleName.text
         contact.lastName = data_last.text
@@ -303,7 +326,7 @@ Page {
         contact.department = data_department.text
         contact.avatarPath = data_avatar.contact.avatarPath
 
-        contact.birthday = (data_birthday.text !== "") ? new Date(data_birthday.text) : undefined;
+        contact.birthday = Dates.fromText(data_birthday.text)
 
         contact.nicknameDetails = modelToList(nicknameDetailsRepeater.model, makeNicknameDetail)
         contact.addressDetails = modelToList(addressDetailsRepeater.model, makeAddressDetail)
@@ -364,7 +387,7 @@ Page {
         return {
             type: Person.AnniversaryType,
             label: 0,
-            originalDate: originalDate
+            originalDate: Dates.fromText(originalDate)
         }
     }
     function makeNoteDetail(note) {

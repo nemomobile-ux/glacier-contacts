@@ -44,6 +44,8 @@ Repeater {
     property variant originalData
 
     property string editable
+    // Text of a value in the field
+    property var toText: value => value.toString()
 
     model: ListModel {
     }
@@ -55,7 +57,7 @@ Repeater {
 
         if(modelData) {
             for (var i = 0; i < modelData.length; ++i) {
-                root.model.append({ data: modelData[i][editable].toString() })
+                root.model.append({ data: toText(modelData[i][editable]) })
             }
         }
 
