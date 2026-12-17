@@ -23,6 +23,12 @@ pkg_search_module(GLACIERAPP REQUIRED glacierapp IMPORTED_TARGET)
 
 add_subdirectory(src)
 
+option(BUILD_TESTS "Build the tests" OFF)
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 # Translations
 file(GLOB TS_FILES translations/*.ts)
 qt6_add_translation(QM_FILES ${TS_FILES})

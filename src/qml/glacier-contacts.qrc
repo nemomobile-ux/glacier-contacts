@@ -4,6 +4,8 @@
         <file>components/AvatarPickerSheet.qml</file>
         <file>components/SearchBox.qml</file>
         <file>components/EditableList.qml</file>
+        <file>components/addresses.js</file>
+        <file>components/dates.js</file>
         <file>components/ContactImportSheet.qml</file>
         <file>components/ContactCardContentWidget.qml</file>
         <file>components/DeleteContactDialog.qml</file>
