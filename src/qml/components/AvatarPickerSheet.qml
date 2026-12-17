@@ -56,7 +56,7 @@ Page {
     Rectangle {
         color: Theme.backgroundColor
         width: parent.width
-        height: parent.height-accept.height
+        height: parent.height - accept.height - 2 * Theme.itemSpacingSmall
 
         GalleryView {
             id: avatarGridView
@@ -97,11 +97,12 @@ Page {
 
     Button {
         id: cancel
-        width: parent.width / 2
+        width: (parent.width - 3 * Theme.itemSpacingSmall) / 2
         height: Theme.itemHeightLarge
         anchors {
             left: parent.left
             bottom: parent.bottom
+            margins: Theme.itemSpacingSmall
         }
         text: qsTr("Cancel")
         onClicked: {
@@ -114,7 +115,7 @@ Page {
     }
     Button {
         id: accept
-        width: parent.width / 2
+        width: (parent.width - 3 * Theme.itemSpacingSmall) / 2
         height: Theme.itemHeightLarge
         text: qsTr("Select")
 
@@ -123,6 +124,7 @@ Page {
         anchors {
             left: cancel.right
             bottom: parent.bottom
+            margins: Theme.itemSpacingSmall
         }
         onClicked: {
             avatarPicked(avatarGridView.filePath)
