@@ -84,6 +84,14 @@ Item {
             compare(Dates.toText(page.contact.anniversaryDetails[0].originalDate), "2010-05-06")
         }
 
+        // The contact keeps its own copy of the photo (issue 64)
+        function test_photoIsCopied() {
+            const page = open({ firstName: "Anna", avatarPath: testPhoto })
+            page.saveContact()
+            compare(app.saves, 1)
+            verify(String(page.contact.avatarPath).startsWith(testAvatarDirectory + "/"), page.contact.avatarPath)
+        }
+
         function phonePage() {
             return open({
                 firstName: "Anna",
