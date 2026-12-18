@@ -333,7 +333,7 @@ Page {
         contact.title = data_title.text
         contact.role = data_role.text
         contact.department = data_department.text
-        contact.avatarPath = data_avatar.contact.avatarPath
+        contact.avatarPath = avatarStore.store(data_avatar.contact.avatarPath)
 
         contact.birthday = Dates.fromText(data_birthday.text)
 

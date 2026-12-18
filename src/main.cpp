@@ -40,6 +40,8 @@
 
 #include <glacierapp.h>
 
+#include "avatarstore.h"
+
 Q_DECL_EXPORT int main(int argc, char** argv)
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
@@ -47,6 +49,8 @@ Q_DECL_EXPORT int main(int argc, char** argv)
 
     QQmlApplicationEngine* engine = GlacierApp::engine();
     engine->rootContext()->setContextProperty("DocumentsLocation", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    QString avatarDirectory = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/system/Contacts/avatars";
+    engine->rootContext()->setContextProperty("avatarStore", new AvatarStore(avatarDirectory, app));
 
     QQuickWindow* window = GlacierApp::showWindow();
     window->setIcon(QIcon("/usr/share/glacier-contacts/icon-app-contacts.png"));

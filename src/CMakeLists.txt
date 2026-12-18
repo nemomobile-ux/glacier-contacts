@@ -1,5 +1,6 @@
 set(SRC
     main.cpp
+    avatarstore.cpp
 )
 
 qt_add_resources(RESOURCES qml/glacier-contacts.qrc)
