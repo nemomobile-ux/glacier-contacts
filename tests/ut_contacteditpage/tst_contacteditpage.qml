@@ -92,6 +92,19 @@ Item {
             verify(String(page.contact.avatarPath).startsWith(testAvatarDirectory + "/"), page.contact.avatarPath)
         }
 
+        function test_spaceAroundButtons() {
+            const page = open({ firstName: "Anna" })
+            const save = findChild(page, "save")
+            const cancel = findChild(page, "cancel")
+            // Row moves its children before the next frame
+            tryVerify(() => cancel.x > save.x + save.width)
+            const left = save.mapToItem(page, 0, 0).x
+            const right = cancel.mapToItem(page, cancel.width, 0).x
+            verify(left > 0)
+            compare(cancel.width, save.width)
+            fuzzyCompare(page.width - right, left, 0.01)
+        }
+
         function phonePage() {
             return open({
                 firstName: "Anna",

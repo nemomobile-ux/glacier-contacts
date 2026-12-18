@@ -66,6 +66,7 @@ Page {
             left: parent.left;
             right: parent.right;
             bottom: cancel.top;
+            bottomMargin: Theme.itemSpacingSmall
             }
 
         property string fileName
@@ -104,12 +105,13 @@ Page {
 
     Button {
         id: cancel
-        width: parent.width / 2
+        width: (parent.width - 3 * Theme.itemSpacingSmall) / 2
         height: Theme.itemHeightLarge
         text: qsTr("Cancel")
         anchors {
             left: parent.left
             bottom: parent.bottom
+            margins: Theme.itemSpacingSmall
         }
         onClicked: {
             app.pop()
@@ -118,7 +120,7 @@ Page {
 
     Button {
         id: accept
-        width: parent.width / 2
+        width: (parent.width - 3 * Theme.itemSpacingSmall) / 2
         height: Theme.itemHeightLarge
         primary: true
         text: qsTr("Import")
@@ -126,6 +128,7 @@ Page {
         anchors {
             left: cancel.right
             bottom: parent.bottom
+            margins: Theme.itemSpacingSmall
         }
         onClicked: {
             doImport();

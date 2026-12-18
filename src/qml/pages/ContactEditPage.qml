@@ -104,6 +104,8 @@ Page {
             id: avatarRect
             width: parent.width/3
             height: width
+            // The placeholder is white, the same as a button
+            backgrounded: true
 
             anchors {
                 top: parent.top;
@@ -281,15 +283,17 @@ Page {
                 top: contactFields.bottom
                 topMargin: Theme.itemSpacingMedium
                 left: parent.left
-                right: parent.rigth
+                leftMargin: Theme.itemSpacingSmall
+                right: parent.right
+                rightMargin: Theme.itemSpacingSmall
             }
-            width: parent.width
+            spacing: Theme.itemSpacingSmall
 
             Button{
                 id: saveButton
                 objectName: "save"
                 text: qsTr("Save")
-                width: parent.width/2
+                width: (parent.width - parent.spacing) / 2
                 onClicked: saveContact()
                 primary: true
                 enabled: data_firstName.edited || data_middleName.edited || data_last.edited ||
@@ -301,8 +305,9 @@ Page {
 
             Button{
                 id: cancelButton
+                objectName: "cancel"
                 text: qsTr("Cancel")
-                width: parent.width/2
+                width: (parent.width - parent.spacing) / 2
                 onClicked: app.pop();
             }
         }
