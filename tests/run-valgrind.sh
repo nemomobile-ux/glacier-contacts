@@ -1,5 +1,6 @@
 #!/bin/bash
 # Runs every unit test under valgrind memcheck; fails if a test fails or valgrind reports an error.
+# The stand-ins in ut_contacteditpage/imports serve every test.
 # Usage: tests/run-valgrind.sh BUILD_DIR
 BUILD_DIR=$1
 TESTS=$(dirname "$(realpath "$0")")
@@ -9,7 +10,7 @@ export QT_ENABLE_REGEXP_JIT=0
 for test in "$BUILD_DIR"/tests/ut_*/ut_*; do
     [ -x "$test" ] && [ -f "$test" ] || continue
     name=$(basename "$test")
-    if QT_QPA_PLATFORM=offscreen QML_IMPORT_PATH="$TESTS/$name/imports" \
+    if QT_QPA_PLATFORM=offscreen QML_IMPORT_PATH="$TESTS/$name/imports:$TESTS/ut_contacteditpage/imports" \
         valgrind -q --error-exitcode=99 --leak-check=no --suppressions="$TESTS/valgrind.supp" \
         "$test" > "$BUILD_DIR/$name.valgrind.log" 2>&1; then
         echo "PASS  $name"
