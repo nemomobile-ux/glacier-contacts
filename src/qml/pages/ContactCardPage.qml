@@ -59,6 +59,7 @@ Page {
         showBackButton: true
         tools: [
             ToolButton{
+                id: deleteContactButton
                 iconSource: "image://theme/trash"
                 onClicked:{
                     deleteConfirmationDialog.contact = contact
@@ -67,6 +68,7 @@ Page {
             }
             ,
             ToolButton{
+                id: editContactButton
                 iconSource: "image://theme/pencil"
                 onClicked: {
                     if (contact.addressBook.isAggregate) {
@@ -83,6 +85,7 @@ Page {
                 }
             },
             ToolButton{
+                id: favoriteButton
                 iconSource: contact.favorite ? "image://theme/bookmark" : "image://theme/bookmark-o"
                 onClicked: {
                     if(contact.favorite)

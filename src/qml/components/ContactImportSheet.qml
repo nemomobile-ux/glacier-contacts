@@ -79,6 +79,7 @@ Page {
         }
 
         delegate: FileListDelegate {
+            id: fileItem
             iconVisible: false;
             showActions: false;
             selected: sheetContent.fileName === model.fileName

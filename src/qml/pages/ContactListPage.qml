@@ -52,6 +52,7 @@ Page {
 
         tools: [
             ToolButton{
+                id: addButton
                 iconSource: "image://theme/user-plus"
                 onClicked: {
                     app.push(Qt.resolvedUrl("ContactEditPage.qml"), {add : true});
@@ -60,6 +61,7 @@ Page {
         ]
         drawerLevels: [
             Button {
+                id: importButton
                 anchors.horizontalCenter: (parent==undefined) ? undefined : parent.horizontalCenter;
                 text: qsTr("Import contacts")
                 onClicked: {
