@@ -86,6 +86,7 @@ Page {
             },
             ToolButton{
                 id: favoriteButton
+                active: contact.favorite
                 iconSource: contact.favorite ? "image://theme/bookmark" : "image://theme/bookmark-o"
                 onClicked: {
                     if(contact.favorite)

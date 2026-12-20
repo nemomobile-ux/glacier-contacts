@@ -23,8 +23,15 @@ QtObject {
     property var anniversaryDetails: []
     property var noteDetails: []
     property bool dirty: false
+    property string displayLabel: firstName + " " + lastName
+    property bool favorite: false
+    property var addressBook: ({ isAggregate: false })
+    property var constituents: []
+    property int globalPresenceState: 0
+    property var accountDetails: []
 
     signal contactRemoved()
 
     function recalculateDisplayLabel() { }
+    function fetchConstituents() { }
 }
