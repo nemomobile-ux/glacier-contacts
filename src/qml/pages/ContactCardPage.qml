@@ -88,15 +88,18 @@ Page {
                 id: favoriteButton
                 iconSource: contact.favorite ? "image://theme/bookmark" : "image://theme/bookmark-o"
                 onClicked: {
-                    if(contact.favorite)
-                    {
-                        contact.favorite = false
+                    var favorite = !contact.favorite
+                    contact.favorite = favorite
+                    if (!contact.addressBook.isAggregate) {
+                        app.contactListModel.savePerson(contact)
+                        return
                     }
-                    else
-                    {
-                        contact.favorite = true
+                    // The backend saves only the constituents of an aggregate contact
+                    for (var i = 0; i < contact.constituents.length; i++) {
+                        var constituent = app.contactListModel.personById(contact.constituents[i])
+                        constituent.favorite = favorite
+                        app.contactListModel.savePerson(constituent)
                     }
-                    app.contactListModel.savePerson(detailViewPage.contact)
                 }
             }
 
