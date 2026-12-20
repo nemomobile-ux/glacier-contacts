@@ -10,8 +10,13 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: glacier-contacts
-      # Only the tests need these: Qt Quick Test with its QML modules, and Nemo.Controls
-      extra-packages: cmake(Qt6QuickTest) qt6-declarative-imports qtquickcontrols-nemo
+      # Only the tests need these: Qt Quick Test with its QML modules, Nemo.Controls, and for the UI steps the session
+      # bus, the QML modules the app imports, the font and the icons of the theme
+      extra-packages: >-
+        cmake(Qt6QuickTest) dbus-1 qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
+        qt6qmlimport(Nemo.DBus) qt6qmlimport(Nemo.Thumbnailer) qt6qmlimport(org.nemomobile.contacts)
+        qt6qmlimport(org.nemomobile.filemuncher) qt6qmlimport(org.nemomobile.folderlistmodel)
+        qt6qmlimport(org.nemomobile.gallery.1) qt6qmlimport(org.nemomobile.voicecall)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build

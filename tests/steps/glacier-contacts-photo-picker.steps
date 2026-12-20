@@ -1,0 +1,17 @@
+# glacier-contacts: the photo picker of the edit page, in the home folder of prepare-home.sh.
+# Not in the default run (ui_steps_photo_picker is DISABLED in CMakeLists.txt): the picker page does not load while
+# glacier-gallery has no QML plugin for TrackerGalleryModel (glacier-gallery #50), and the edit page needs the page
+# that push() of the Nemo ApplicationWindow does not return yet.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+click addButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+click avatarRect
+waitfor pageStack.depth === 3 && !pageStack.busy
+wait 1000
+shot 20-photo-picker
+click cancel
+waitfor pageStack.depth === 2 && !pageStack.busy
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy

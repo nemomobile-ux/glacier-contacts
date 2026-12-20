@@ -1,0 +1,192 @@
+# glacier-contacts: every page of the app, empty and filled, portrait and landscape.
+# The app starts in a new home folder (prepare-home.sh): the address book is empty and Documents holds contacts.vcf.
+# Calls, SMS, mail and web links are not opened: they leave the app.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+wait 1000
+expect app.contactListModel.count === 0
+shot 01-empty-list
+
+# Import: the header drawer, the file list, the import, the result
+tap 360 40
+waitfor header.y === 0
+wait 500
+shot 02-header-drawer
+click importButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1000
+shot 03-import-file-list
+click fileItem
+wait 300
+shot 04-import-file-selected
+click accept
+waitfor app.contactListModel.count === 30 20000
+wait 500
+shot 05-import-completed
+# The dialog has one full-width button at the bottom
+tap 360 1390
+waitfor pageStack.depth === 1 && !pageStack.busy
+wait 1000
+shot 06-list
+
+# Search: a match, then no match, then clear
+click searchTextInput
+type ora
+wait 1000
+shot 07-search
+expect app.contactListModel.count > 0
+type xyz
+wait 1000
+expect app.contactListModel.count === 0
+shot 08-search-no-match
+click clearTextIcon
+wait 1000
+expect app.contactListModel.count === 30
+
+# A contact with a photo: the list thumbnail and the card
+click searchTextInput
+type liam
+wait 1000
+shot 08-photo-list
+# The first row of the list: click finds only that one
+click card
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Liam Murphy"
+wait 1000
+shot 08-photo-card
+expect String(pageStack.currentItem.contact.avatarPath).endsWith("/home/avatar.png")
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+click clearTextIcon
+wait 1000
+expect app.contactListModel.count === 30
+
+# The card of a contact with all details, the favorite button
+# The first row of the list
+click card
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Aisha Rahman"
+wait 1000
+shot 09-card
+click favoriteButton
+waitfor pageStack.currentItem.contact.favorite
+wait 500
+shot 10-card-favorite
+click favoriteButton
+waitfor !pageStack.currentItem.contact.favorite
+
+# Edit: change the title and save. The form is longer than the window; the steps of libglacierapp 1.2.11 can't
+# scroll, so the window grows until the Save button is in it.
+click editContactButton
+waitfor pageStack.depth === 3 && !pageStack.busy
+wait 1000
+shot 11-edit
+js __window.height = 2400
+wait 500
+shot 11-edit-whole-form
+click data_title
+# The runner has no End key: Right moves the cursor to the end of "Product Manager"
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+type , Designer
+click save
+waitfor pageStack.depth === 2 && !pageStack.busy
+waitfor pageStack.currentItem.contact.title === "Product Manager, Designer" 5000
+js __window.height = 1440
+wait 500
+shot 12-card-edited
+
+# Delete dialog on the card: No keeps the contact
+click deleteContactButton
+wait 500
+shot 13-delete-dialog
+tap 180 1390
+wait 500
+expect pageStack.depth === 2
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
+# Add a contact: empty form, a date that can't be read, then save
+click addButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1000
+shot 14-add-empty
+js __window.height = 2400
+click data_firstName
+type Test
+click data_last
+type Person
+# The first field of the lists of details: the phone number
+click textField
+type +420123456789
+click birthday
+type 31.12.1990
+click save
+wait 500
+shot 15-add-date-hint
+expect pageStack.depth === 2
+click birthday
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+type 1990-12-31
+click save
+waitfor pageStack.depth === 1 && !pageStack.busy
+waitfor app.contactListModel.count === 31
+js __window.height = 1440
+
+# Delete the new contact: Yes
+click searchTextInput
+type test
+wait 1000
+# The first row of the list
+click card
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Test Person"
+click deleteContactButton
+wait 500
+tap 540 1390
+waitfor pageStack.depth === 1 && !pageStack.busy
+click clearTextIcon
+waitfor app.contactListModel.count === 30
+
+# Landscape: the list, the card and the edit page
+js __window.width = 1440
+js __window.height = 720
+wait 1500
+shot 17-landscape-list
+# The first row of the list
+click card
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Aisha Rahman"
+wait 1000
+shot 18-landscape-card
+click editContactButton
+waitfor pageStack.depth === 3 && !pageStack.busy
+wait 1000
+shot 19-landscape-edit
+js pageStack.pop()
+waitfor pageStack.depth === 2 && !pageStack.busy
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
