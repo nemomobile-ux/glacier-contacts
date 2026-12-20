@@ -71,10 +71,12 @@ wait 1000
 shot 09-card
 click favoriteButton
 waitfor pageStack.currentItem.contact.favorite
+waitfor app.contactListModel.personById(pageStack.currentItem.contact.constituents[0]).favorite
 wait 500
 shot 10-card-favorite
 click favoriteButton
 waitfor !pageStack.currentItem.contact.favorite
+waitfor !app.contactListModel.personById(pageStack.currentItem.contact.constituents[0]).favorite
 
 # Edit: change the title and save. The form is longer than the window; the steps of libglacierapp 1.2.11 can't
 # scroll, so the window grows until the Save button is in it.
