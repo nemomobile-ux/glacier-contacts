@@ -172,7 +172,12 @@ Flickable {
                 description: contact.phoneDetails[index].number
                 icon:  "image://theme/phone"
                 onClicked: {
-                    callManager.dial(callManager.defaultProviderId, contact.phoneDetails[index].number)
+                    // Without a modem nothing can call: the dialer gets the number on its dial pad
+                    if (callManager.defaultProviderId === "") {
+                        dialerInterface.showDialPad(contact.phoneDetails[index].number)
+                    } else {
+                        callManager.dial(callManager.defaultProviderId, contact.phoneDetails[index].number)
+                    }
                 }
             }
 
@@ -186,7 +191,7 @@ Flickable {
                 description: contact.phoneDetails[index].number
                 icon:  "image://theme/sms"
                 onClicked: {
-                    messagesInterface.startConversation(callManager.defaultProviderId, contact.phoneDetails[index].number)
+                    messagesInterface.startSMS(contact.phoneDetails[index].number)
                 }
             }
 
@@ -213,7 +218,12 @@ Flickable {
                 description: contact.websiteDetails[index].url
                 icon: "image://theme/globe"
                 onClicked: {
-                    Qt.openUrlExternally(contact.websiteDetails[index].url);
+                    var url = String(contact.websiteDetails[index].url)
+                    // "example.com" would open as a file next to this QML file
+                    if (url.indexOf("://") < 0) {
+                        url = "http://" + url
+                    }
+                    Qt.openUrlExternally(url);
                 }
 
             }

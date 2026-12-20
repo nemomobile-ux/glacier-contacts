@@ -1,0 +1,3 @@
+module Nemo.DBus
+DBusInterface 2.0 DBusInterface.qml
+singleton DBusLog 2.0 DBusLog.qml

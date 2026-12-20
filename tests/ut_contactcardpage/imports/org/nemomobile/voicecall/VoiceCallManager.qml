@@ -1,8 +1,10 @@
 import QtQuick
 
-// The properties of the real type that the card page uses
+// The properties of the real type that the card page uses; dial() writes into VoiceCallLog
 QtObject {
-    property string defaultProviderId
+    property string defaultProviderId: VoiceCallLog.defaultProviderId
 
-    function dial(providerId, number) { }
+    function dial(providerId, number) {
+        VoiceCallLog.dials = VoiceCallLog.dials.concat([[providerId, number]])
+    }
 }
