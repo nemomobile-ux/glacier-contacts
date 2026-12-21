@@ -7,8 +7,9 @@ DBusInterface {
     path: "/"
     iface: "org.nemomobile.qmlmessages"
 
-    function startConversation(localUid, remoteUid) {
-        messagesInterface.call('startConversation', [localUid,  remoteUid])
+    // Opens the conversation with the number, or a new one
+    function startSMS(phoneNumber) {
+        messagesInterface.call('startSMS', [phoneNumber])
     }
 }
 
