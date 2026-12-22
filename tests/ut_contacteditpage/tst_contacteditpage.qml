@@ -92,6 +92,23 @@ Item {
             verify(String(page.contact.avatarPath).startsWith(testAvatarDirectory + "/"), page.contact.avatarPath)
         }
 
+        // In landscape the photo takes a third of the height, not of the width
+        function test_avatarSize_data() {
+            return [
+                { tag: "portrait", width: 400, height: 800 },
+                { tag: "landscape", width: 800, height: 400 }
+            ]
+        }
+        function test_avatarSize(data) {
+            const page = open({ firstName: "Anna" })
+            page.anchors.fill = undefined
+            page.width = data.width
+            page.height = data.height
+            const avatar = findChild(page, "avatarButton")
+            fuzzyCompare(avatar.width, Math.min(data.width, data.height) / 3, 1)
+            compare(avatar.height, avatar.width)
+        }
+
         function test_spaceAroundButtons() {
             const page = open({ firstName: "Anna" })
             const save = findChild(page, "save")
