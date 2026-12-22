@@ -1,8 +1,8 @@
 # Scripted UI test: libglacierapp runs the steps of glacier-contacts.steps in the app and saves the screenshots in
 # build/screenshots, where the CI picks them up. The app runs in a new home folder with an empty address book, so the
 # data of the user stays untouched. contacts.vcf: the invented people of nemomobile-ux/nemo-data; Liam Murphy has a
-# photo. The contacts library saves an import only with a session bus: dbus-run-session gives the app its own,
-# without service activation (session-bus.conf).
+# photo (a file), Oliver Smith has one in the vCard (base64). The contacts library saves an import only with a session
+# bus: dbus-run-session gives the app its own, without service activation (session-bus.conf).
 pkg_check_modules(GLACIERAPP_STEPS REQUIRED glacierapp>=1.2.13)
 
 set(HOME ${CMAKE_CURRENT_BINARY_DIR}/home)
