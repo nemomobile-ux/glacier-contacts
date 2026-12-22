@@ -39,22 +39,13 @@ import Nemo.Controls
 ListViewItemWithActions {
     id: card
     label: model.person.displayLabel
-    icon: getAvatar()
     showNext: true
-
-    function getAvatar() {
-        var av_source;
-        if (model.person == null || model.person.avatarPath == "image://theme/user" || model.person.avatarPath == "image://theme/icon-m-telephony-contact-avatar")
-        {
-            av_source = "image://theme/user"
-            iconColorized = true;
+    // The same photo as the card: through the thumbnailer, with the placeholder when there is none
+    iconDelegate: Component {
+        ContactAvatarImage {
+            width: parent.width
+            height: parent.height
+            contact: model.person
         }
-        else
-        {
-            av_source = model.person.avatarPath
-            iconColorized = false;
-        }
-        return av_source;
     }
 }
-
