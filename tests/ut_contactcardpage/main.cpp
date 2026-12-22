@@ -45,7 +45,7 @@ public slots:
     }
 
 private:
-    const QStringList schemes = { "http", "https", "file", "qrc" };
+    const QStringList schemes = { "http", "https", "file", "qrc", "tel", "sms" };
     UrlLog m_urlLog;
 };
 

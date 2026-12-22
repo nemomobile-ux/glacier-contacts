@@ -1,7 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>components/MessagesInterface.qml</file>
-        <file>components/DialerInterface.qml</file>
         <file>components/AvatarPickerSheet.qml</file>
         <file>components/SearchBox.qml</file>
         <file>components/EditableList.qml</file>

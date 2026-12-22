@@ -172,9 +172,9 @@ Flickable {
                 description: contact.phoneDetails[index].number
                 icon:  "image://theme/phone"
                 onClicked: {
-                    // Without a modem nothing can call: the dialer gets the number on its dial pad
+                    // Without a modem nothing can call: the tel: link puts the number on the dial pad of the dialer
                     if (callManager.defaultProviderId === "") {
-                        dialerInterface.showDialPad(contact.phoneDetails[index].number)
+                        Qt.openUrlExternally("tel:" + contact.phoneDetails[index].number.replace(/\s/g, ""))
                     } else {
                         callManager.dial(callManager.defaultProviderId, contact.phoneDetails[index].number)
                     }
@@ -191,7 +191,8 @@ Flickable {
                 description: contact.phoneDetails[index].number
                 icon:  "image://theme/sms"
                 onClicked: {
-                    messagesInterface.startSMS(contact.phoneDetails[index].number)
+                    // The messages app opens the conversation with the number, or a new one
+                    Qt.openUrlExternally("sms:" + contact.phoneDetails[index].number.replace(/\s/g, ""))
                 }
             }
 
