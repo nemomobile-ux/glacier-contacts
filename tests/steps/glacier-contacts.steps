@@ -62,6 +62,24 @@ click clearTextIcon
 wait 1000
 expect app.contactListModel.count === 30
 
+# A photo in the vCard itself (base64): the import saves it to a file
+click searchTextInput
+type oliver
+wait 1000
+shot 08-embedded-photo-list
+# The first row of the list
+click card
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Oliver Smith"
+wait 1000
+shot 08-embedded-photo-card
+expect String(pageStack.currentItem.contact.avatarPath).startsWith("file:///")
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+click clearTextIcon
+wait 1000
+expect app.contactListModel.count === 30
+
 # The card of a contact with all details, the favorite button
 # The first row of the list
 click card
