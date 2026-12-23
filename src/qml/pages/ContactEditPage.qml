@@ -102,7 +102,9 @@ Page {
 
         Button {
             id: avatarRect
-            width: parent.width/3
+            objectName: "avatarButton"
+            // The shorter side: in landscape the width would make the photo as high as the screen
+            width: Math.min(newContactViewPage.width, newContactViewPage.height) / 3
             height: width
             // The placeholder is white, the same as a button
             backgrounded: true
