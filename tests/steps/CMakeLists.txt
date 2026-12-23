@@ -23,12 +23,10 @@ set_tests_properties(ui_steps PROPERTIES
 GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/glacier-contacts.steps;\
 GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;${HOME_ENVIRONMENT}")
 
-# The photo picker fails until glacier-gallery #50 (a QML plugin for TrackerGalleryModel) is merged and push() of the
-# Nemo ApplicationWindow returns the page. ctest lists it as "Not Run (Disabled)"; remove DISABLED then.
+# The photo picker uses the QML module of glacier-gallery, which works outside the gallery since 0.5.6
 add_test(NAME ui_steps_photo_picker COMMAND dbus-run-session --config-file=${CMAKE_CURRENT_SOURCE_DIR}/session-bus.conf --
     $<TARGET_FILE:glacier-contacts>)
 set_tests_properties(ui_steps_photo_picker PROPERTIES
-    DISABLED TRUE
     FIXTURES_REQUIRED ui_steps_home
     TIMEOUT 300
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;\
