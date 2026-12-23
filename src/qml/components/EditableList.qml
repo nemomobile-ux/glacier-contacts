@@ -50,6 +50,8 @@ Repeater {
     property var fromText: text => text
     // Type of the details, for new ones
     property int detailType
+    // The keyboard of the fields, e.g. Qt.ImhDialableCharactersOnly for phone numbers
+    property int inputMethodHints: Qt.ImhNone
 
     model: ListModel {
     }
@@ -111,6 +113,7 @@ Repeater {
             id: textField
             text: model.data
             placeholderText: root.placeholderText
+            inputMethodHints: root.inputMethodHints
             width: root.width-height
 
             onTextChanged: {

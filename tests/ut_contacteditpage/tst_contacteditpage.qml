@@ -179,6 +179,23 @@ Item {
             compare(findChild(page, "save").enabled, true)
         }
 
+        // The keyboard fits the field: dial pad for phone numbers, @ for email, / for web sites
+        function test_inputMethodHints_data() {
+            return [
+                { tag: "phone", list: "phoneRepeater", hints: Qt.ImhDialableCharactersOnly },
+                { tag: "email", list: "emailRepeater", hints: Qt.ImhEmailCharactersOnly },
+                { tag: "web site", list: "websiteRepeater", hints: Qt.ImhUrlCharactersOnly },
+                { tag: "nickname", list: "nicknameDetailsRepeater", hints: Qt.ImhNone }
+            ]
+        }
+        function test_inputMethodHints(data) {
+            const page = phonePage()
+            const list = findChild(page, data.list)
+            for (let i = 0; i < list.count; ++i) {
+                compare(list.itemAt(i).children[0].inputMethodHints, data.hints)
+            }
+        }
+
         function test_wrongDateIsNotSaved() {
             const page = open({ firstName: "Anna", birthday: new Date(1990, 11, 31, 12) })
             findChild(page, "birthday").text = "31 December"
