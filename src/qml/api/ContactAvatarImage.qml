@@ -38,33 +38,87 @@ import Nemo.Controls
 import Nemo.Thumbnailer 1.0
 import org.nemomobile.contacts 1.0
 
-Image {
+// The photo of a contact in a circle, or the user icon on a circle of the theme color
+Item {
     id: avatarImage
-    fillMode: Image.PreserveAspectCrop
-    asynchronous: true
     width: Theme.itemHeightSmall
     height: Theme.itemHeightSmall
     property Person contact
     property string fullSource
-    source: compute_avatar_path(((contact == undefined) || (contact == null) || contact.avatarPath === undefined) ? "" : contact.avatarPath)
-    sourceSize.width: width
-    sourceSize.height: width
+    readonly property bool hasPhoto: photo.source.toString() !== "" && photo.status === Image.Ready
 
+    // Empty without a photo: the placeholder shows the user icon
     function compute_avatar_path(path) {
-        if ((path === "")
-                || (path === "image://theme/user")
-                || (path === "image://theme/icon-m-telephony-contact-avatar")) {
-            return "image://theme/user"
+        const url = String(path)
+        if ((url === "")
+                || (url === "image://theme/user")
+                || (url === "image://theme/icon-m-telephony-contact-avatar")) {
+            return ""
         }
-        if (String(contact.avatarPath).startsWith("image://")) { // don't add thumbnail if already image provider
-            return path;
+        if (url.startsWith("image://")) { // don't add thumbnail if already image provider
+            return url;
         }
-        return "image://nemothumbnail/" + path;
+        return "image://nemothumbnail/" + url;
     }
 
-    onStatusChanged: {
-        if (status == Image.Error || status == Image.Null) {
-             contact.avatarPath = ""
+    Rectangle {
+        id: placeholder
+        anchors.fill: parent
+        radius: width / 2
+        color: Theme.fillDarkColor
+        visible: !avatarImage.hasPhoto
+
+        Image {
+            anchors.centerIn: parent
+            width: parent.width * 0.6
+            height: width
+            sourceSize.width: width
+            sourceSize.height: height
+            source: "image://theme/user?" + Theme.textColor
+        }
+    }
+
+    // Not shown: the canvas paints it in a circle
+    Image {
+        id: photo
+        anchors.fill: parent
+        visible: false
+        asynchronous: true
+        source: avatarImage.compute_avatar_path(((contact == undefined) || (contact == null) || contact.avatarPath === undefined) ? "" : contact.avatarPath)
+        sourceSize.width: width
+        sourceSize.height: width
+    }
+
+    Canvas {
+        id: roundPhoto
+        anchors.fill: parent
+        visible: avatarImage.hasPhoto
+        readonly property url picture: avatarImage.hasPhoto ? photo.source : ""
+        onPictureChanged: {
+            if (picture.toString() !== "") {
+                loadImage(picture, Qt.size(width, height))
+            }
+            requestPaint()
+        }
+        onImageLoaded: requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const context = getContext("2d")
+            context.clearRect(0, 0, width, height)
+            if (picture.toString() === "" || !isImageLoaded(picture)) {
+                return
+            }
+            context.save()
+            context.beginPath()
+            context.arc(width / 2, height / 2, Math.min(width, height) / 2, 0, 2 * Math.PI)
+            context.clip()
+            // The middle of the photo fills the circle, as Image.PreserveAspectCrop
+            const scale = Math.max(width / photo.implicitWidth, height / photo.implicitHeight)
+            const photoWidth = photo.implicitWidth * scale
+            const photoHeight = photo.implicitHeight * scale
+            context.drawImage(picture, (width - photoWidth) / 2, (height - photoHeight) / 2, photoWidth, photoHeight)
+            context.restore()
         }
     }
 }
