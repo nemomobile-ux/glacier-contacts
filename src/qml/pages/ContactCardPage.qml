@@ -108,8 +108,6 @@ Page {
     }
 
     VoiceCallManager {id:callManager}
-    MessagesInterface { id: messagesInterface }
-    DialerInterface { id: dialerInterface }
 
     Connections {
         target: contact
