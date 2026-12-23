@@ -172,6 +172,7 @@ Page {
                 width: parent.width
                 editable: "number"
                 placeholderText: qsTr("Phones")
+                inputMethodHints: Qt.ImhDialableCharactersOnly
             }
 
             EditableList {
@@ -180,6 +181,7 @@ Page {
                 detailType: Person.EmailAddressType
                 editable: "address"
                 placeholderText: qsTr("Email address")
+                inputMethodHints: Qt.ImhEmailCharactersOnly
                 width: parent.width
             }
 
@@ -189,6 +191,7 @@ Page {
                 detailType: Person.WebsiteType
                 editable: "url"
                 placeholderText: qsTr("Web site")
+                inputMethodHints: Qt.ImhUrlCharactersOnly
                 width: parent.width
             }
 
