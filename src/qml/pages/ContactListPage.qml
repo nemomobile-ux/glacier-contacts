@@ -102,6 +102,18 @@ Page {
 
         searching: (searchbox.searchText.length > 0)
         model: app.contactListModel
+        header: FavoritesGrid {
+            objectName: "favoritesGrid"
+            height: (!gvp.searching && count > 0) ? implicitHeight : 0
+            visible: height > 0
+            // The list keeps its first row in place: show the grid when it was at the top
+            onHeightChanged: {
+                if (gvp.contentY <= 0) {
+                    gvp.positionViewAtBeginning()
+                }
+            }
+            onContactClicked: (person) => app.push(Qt.resolvedUrl("ContactCardPage.qml"), { contact: person })
+        }
         delegate: ContactListDelegate {
             id: card
 

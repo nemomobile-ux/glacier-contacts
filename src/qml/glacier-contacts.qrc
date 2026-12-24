@@ -8,6 +8,7 @@
         <file>components/ContactImportSheet.qml</file>
         <file>components/ContactCardContentWidget.qml</file>
         <file>components/DeleteContactDialog.qml</file>
+        <file>components/FavoritesGrid.qml</file>
         <file>pages/ContactListPage.qml</file>
         <file>pages/ContactCardPage.qml</file>
         <file>pages/ContactEditPage.qml</file>
