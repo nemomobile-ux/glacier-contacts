@@ -15,7 +15,7 @@ jobs:
       extra-packages: >-
         cmake(Qt6QuickTest) dbus-1 qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
         qt6qmlimport(Nemo.DBus) qt6qmlimport(Nemo.Thumbnailer) qt6qmlimport(org.nemomobile.contacts)
-        qt6qmlimport(org.nemomobile.filemuncher) qt6qmlimport(org.nemomobile.folderlistmodel)
+        qt6qmlimport(Nemo.Filemuncher) qt6qmlimport(org.nemomobile.folderlistmodel)
         qt6qmlimport(org.nemomobile.gallery.1) qt6qmlimport(org.nemomobile.voicecall)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
