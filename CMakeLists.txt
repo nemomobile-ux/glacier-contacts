@@ -18,7 +18,7 @@ set(INSTALL_QML_IMPORT_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/qt6/qml"
 
 set(QT_MIN_VERSION "6.0.0")
 find_package(PkgConfig REQUIRED)
-find_package(Qt6 COMPONENTS Gui Qml Quick LinguistTools REQUIRED)
+find_package(Qt6 COMPONENTS DBus Gui Qml Quick LinguistTools REQUIRED)
 pkg_search_module(GLACIERAPP REQUIRED glacierapp IMPORTED_TARGET)
 
 add_subdirectory(src)
@@ -42,3 +42,5 @@ install(FILES glacier-contacts.desktop
 	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 install(FILES icons/icon-app-contacts.png
 	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-contacts)
+install(FILES data/org.nemomobile.qmlcontacts.service
+	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services)
