@@ -39,7 +39,7 @@ import Nemo.Controls
 
 import org.nemomobile.contacts 1.0
 import org.nemomobile.folderlistmodel 1.0
-import org.nemomobile.filemuncher 1.0
+import Nemo.Filemuncher 1.0
 
 import Nemo.Dialogs 1.0
 
