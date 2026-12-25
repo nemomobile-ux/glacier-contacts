@@ -98,6 +98,36 @@ click clearTextIcon
 wait 1000
 expect app.contactListModel.count === 30
 
+# Favorites: a grid above the list, hidden while searching; a tap opens the card
+expect __steps.item("favoritesGrid") === null
+# The backend saves only the constituents of a contact: fetch them first
+js (function () { for (let i = 0; i < app.contactListModel.count; i++) { const a = app.contactListModel.personByRow(i); if (["Aisha Rahman", "Liam Murphy", "Oliver Smith", "Sofia Martínez", "Yuki Tanaka"].includes(a.displayLabel)) { a.fetchConstituents() } } })()
+waitfor (function () { let n = 0; for (let i = 0; i < app.contactListModel.count; i++) { const a = app.contactListModel.personByRow(i); if (["Aisha Rahman", "Liam Murphy", "Oliver Smith", "Sofia Martínez", "Yuki Tanaka"].includes(a.displayLabel)) { n += a.constituents.length > 0 ? 1 : 0 } } return n === 5 })() 20000
+js (function (favorite) { for (let i = 0; i < app.contactListModel.count; i++) { const a = app.contactListModel.personByRow(i); if (["Aisha Rahman", "Liam Murphy", "Oliver Smith", "Sofia Martínez", "Yuki Tanaka"].includes(a.displayLabel)) { const p = app.contactListModel.personById(a.constituents[0]); p.favorite = favorite; app.contactListModel.savePerson(p) } } })(true)
+waitfor __steps.item("favoritesGrid") !== null && __steps.item("favoritesGrid").count === 5 20000
+wait 1000
+shot 09-favorites
+click favoriteItem
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Aisha Rahman"
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+click searchTextInput
+type ora
+wait 1000
+expect __steps.item("favoritesGrid") === null
+click clearTextIcon
+wait 1000
+js __window.width = 1440
+js __window.height = 720
+wait 1500
+shot 09-favorites-landscape
+js __window.width = 720
+js __window.height = 1440
+js (function (favorite) { for (let i = 0; i < app.contactListModel.count; i++) { const a = app.contactListModel.personByRow(i); if (["Aisha Rahman", "Liam Murphy", "Oliver Smith", "Sofia Martínez", "Yuki Tanaka"].includes(a.displayLabel)) { const p = app.contactListModel.personById(a.constituents[0]); p.favorite = favorite; app.contactListModel.savePerson(p) } } })(false)
+waitfor __steps.item("favoritesGrid") === null 20000
+wait 500
+
 # The card of a contact with all details, the favorite button
 # The first row of the list
 click card
