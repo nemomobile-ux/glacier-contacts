@@ -79,6 +79,12 @@ Page {
         onSearchTextChanged: {
             app.contactListModel.search(searchbox.searchText);
         }
+        // Prepares the search data of all contacts in small steps, before the first letter is typed
+        onSearchFocusChanged: {
+            if (searchFocus) {
+                app.contactListModel.prepareSearchFilters()
+            }
+        }
 
         visible: (gvp.count !== 0) || (searchText.length > 0)
     }

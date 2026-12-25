@@ -50,6 +50,7 @@ Item {
     property alias searchText: searchTextInput.text
     property alias placeHolderText: searchTextInput.placeholderText
     property alias maximumLength: searchTextInput.maximumLength
+    readonly property alias searchFocus: searchTextInput.activeFocus
 
     // Signals & functions
     signal backClicked
