@@ -41,6 +41,7 @@
 #include <glacierapp.h>
 
 #include "avatarstore.h"
+#include "dbusadaptor.h"
 
 Q_DECL_EXPORT int main(int argc, char** argv)
 {
@@ -55,6 +56,8 @@ Q_DECL_EXPORT int main(int argc, char** argv)
     QQuickWindow* window = GlacierApp::showWindow();
     window->setIcon(QIcon("/usr/share/glacier-contacts/icon-app-contacts.png"));
     window->setTitle(QObject::tr("Contacts"));
+
+    new DBusAdaptor(window);
 
     return app->exec();
 }

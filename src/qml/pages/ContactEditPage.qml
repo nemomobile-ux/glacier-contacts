@@ -47,6 +47,8 @@ Page {
     id: newContactViewPage
 
     property bool add: false
+    // The first phone number of a new contact
+    property string phoneNumber
 
     headerTools:  HeaderToolsLayout {
         id: hTools
@@ -66,6 +68,10 @@ Page {
     Component.onCompleted: {
         if(add) {
             contact = newPreson
+        }
+        if (phoneNumber) {
+            phoneRepeater.model.insert(0, { data: phoneNumber, original: -1 })
+            phoneRepeater.updateEdited()
         }
     }
 

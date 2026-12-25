@@ -109,6 +109,15 @@ Item {
             compare(avatar.height, avatar.width)
         }
 
+        // A new contact for a number of the call log (DBusAdaptor::createContact)
+        function test_newContactWithNumber() {
+            const page = createTemporaryObject(pageComponent, root, { add: true, phoneNumber: "+420777123456" })
+            verify(findChild(page, "save").enabled)
+            page.saveContact()
+            compare(app.saves, 1)
+            compare(page.contact.phoneDetails[0].number, "+420777123456")
+        }
+
         function test_spaceAroundButtons() {
             const page = open({ firstName: "Anna" })
             const save = findChild(page, "save")

@@ -44,6 +44,24 @@ click clearTextIcon
 wait 1000
 expect app.contactListModel.count === 30
 
+# Other apps, such as the call log of glacier-dialer, open a contact or a new one with a number over D-Bus. Here the app
+# calls its own service.
+js Qt.createQmlObject('import Nemo.DBus; DBusInterface { service: "org.nemomobile.qmlcontacts"; path: "/"; iface: "org.nemomobile.qmlcontacts" }', app).typedCall("showContact", [{ type: "i", value: app.contactListModel.personByRow(0).id }])
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect pageStack.currentItem.contact.displayLabel === "Aisha Rahman"
+wait 1000
+shot 08-dbus-card
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+js Qt.createQmlObject('import Nemo.DBus; DBusInterface { service: "org.nemomobile.qmlcontacts"; path: "/"; iface: "org.nemomobile.qmlcontacts" }', app).typedCall("createContact", [{ type: "s", value: "+420777123456" }])
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect __steps.item("textField").text === "+420777123456"
+expect __steps.item("save").enabled
+wait 1000
+shot 08-dbus-new-contact
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
 # A contact with a photo: the list thumbnail and the card
 click searchTextInput
 type liam
