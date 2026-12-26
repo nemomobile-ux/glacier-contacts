@@ -47,6 +47,8 @@ import Nemo.Dialogs 1.0
 Page {
     id: newContactViewPage
 
+    property bool importing: false
+
     headerTools: HeaderToolsLayout {
         title: qsTr("Import contacts")
         showBackButton: false;
@@ -94,6 +96,14 @@ Page {
         state: folderListModel.awaitingResults
     }
 
+    Spinner {
+        anchors.centerIn: parent
+        width: Theme.itemHeightLarge * 2
+        height: width
+        visible: newContactViewPage.importing
+        enabled: newContactViewPage.importing
+    }
+
     Label {
         anchors.fill: parent;
         anchors.margins: Theme.itemSpacingSmall
@@ -109,6 +119,7 @@ Page {
         width: (parent.width - 3 * Theme.itemSpacingSmall) / 2
         height: Theme.itemHeightLarge
         text: qsTr("Cancel")
+        enabled: !newContactViewPage.importing
         anchors {
             left: parent.left
             bottom: parent.bottom
@@ -125,7 +136,7 @@ Page {
         height: Theme.itemHeightLarge
         primary: true
         text: qsTr("Import")
-        enabled: sheetContent.fileName !== ""
+        enabled: sheetContent.fileName !== "" && !newContactViewPage.importing
         anchors {
             left: cancel.right
             bottom: parent.bottom
@@ -140,10 +151,32 @@ Page {
     function doImport() {
         // TODO: would be nice if folderlistmodel had a role for the full
         // resolved path
-        console.log("Importing " + sheetContent.fileName)
-        var count = app.contactListModel.importContacts(folderListModel.path + "/" + sheetContent.fileName)
+        const path = folderListModel.path + "/" + sheetContent.fileName
+        console.log("Importing " + path)
+        if (app.contactListModel.importContactsAsync === undefined) {
+            // nemo-qml-plugin-contacts without the asynchronous import blocks here
+            showImportResult(app.contactListModel.importContacts(path))
+        } else if (app.contactListModel.importContactsAsync(path)) {
+            importing = true
+        } else {
+            showImportResult(0)
+        }
+    }
+
+    function showImportResult(count) {
         importCompletedDialog.contactCount = count
         importCompletedDialog.open()
+    }
+
+    Connections {
+        target: app.contactListModel
+        ignoreUnknownSignals: true
+        function onImportContactsFinished(count) {
+            if (newContactViewPage.importing) {
+                newContactViewPage.importing = false
+                newContactViewPage.showImportResult(count)
+            }
+        }
     }
 
     Dialog {
