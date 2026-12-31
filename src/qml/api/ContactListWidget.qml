@@ -46,13 +46,26 @@ ListView {
     section.property: "sectionBucket"
     section.criteria: ViewSection.FirstCharacter
 
+    // The contacts library fills the model in the background; until then the list is empty but not "no contacts"
+    readonly property bool loading: model ? model.populated === false : false
+
     Label {
+        objectName: "emptyText"
         width: parent.width
-        visible: parent.count == 0
+        visible: !groupedViewPortrait.loading && parent.count == 0
         text: ((searching) ? qsTr("Contact not found.") : qsTr("You haven't added any contacts yet."));
         anchors.centerIn: parent
         wrapMode: Text.WordWrap
         horizontalAlignment:  Text.AlignHCenter
+    }
+
+    Spinner {
+        objectName: "loadingSpinner"
+        anchors.centerIn: parent
+        visible: groupedViewPortrait.loading && groupedViewPortrait.count == 0
+        width: Theme.itemHeightLarge * 2
+        height: width
+        enabled: visible
     }
 
 }
