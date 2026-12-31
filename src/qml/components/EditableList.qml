@@ -133,7 +133,7 @@ Repeater {
             height: width
             property bool isAddButton: ((model.data !== "") && (root.model.count > 1))
 
-            source: isAddButton ? "image://theme/minus-circle" : "image://theme/plus-circle"
+            source: (isAddButton ? "image://theme/minus-circle?" : "image://theme/plus-circle?") + Theme.textColor
 
             anchors{
                 top: mainLine.top
