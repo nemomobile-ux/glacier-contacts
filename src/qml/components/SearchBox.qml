@@ -88,7 +88,7 @@ Item {
         }
 
         fillMode: Image.PreserveAspectFit
-        source: "image://theme/search"
+        source: "image://theme/search?" + Theme.textColor
     }
 
     // A trash can image, clicking it allows the user to quickly
@@ -99,7 +99,7 @@ Item {
         height: parent.height*0.8
         width: height
 
-        source: "image://theme/chevron-left"
+        source: "image://theme/chevron-left?" + Theme.textColor
 
         anchors {
             right: searchTextInput.right
