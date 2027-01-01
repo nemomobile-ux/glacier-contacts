@@ -40,6 +40,8 @@ import org.nemomobile.contacts 1.0
 import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.voicecall 1.0
 
+import "addresses.js" as Addresses
+
 Flickable {
     id: detailViewPortrait
     contentWidth: parent.width
@@ -144,7 +146,7 @@ Flickable {
             }
 
             Label {
-                text: (contact.addressDetails.length > 0) ? contact.addressDetails[0].address.trim() : ""
+                text: (contact.addressDetails.length > 0) ? Addresses.toLines(contact.addressDetails[0].address) : ""
                 anchors.left: parent.left;
                 anchors.right: parent.right
                 wrapMode:Text.Wrap

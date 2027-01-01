@@ -99,6 +99,39 @@ Item {
             compare(urlLog.urls[count], "tel:+420777123456")
         }
 
+        // The first visible text that starts with this
+        function findText(item, start) {
+            if (typeof item.text === "string" && item.text.startsWith(start) && item.visible) {
+                return item
+            }
+            for (let i = 0; i < item.children.length; i++) {
+                const found = findText(item.children[i], start)
+                if (found) {
+                    return found
+                }
+            }
+            return null
+        }
+
+        // The address skips empty parts and puts the post code before the city; the library gives street, city,
+        // region, post code, country and post office box on six lines
+        function test_address_data() {
+            return [
+                { tag: "no region", address: "Dlouhá 12\nPraha\n\n110 00\nČesko\n",
+                    expected: "Dlouhá 12\n110 00 Praha\nČesko" },
+                { tag: "all parts", address: "Dlouhá 12\nPraha\nHlavní město Praha\n110 00\nČesko\nP. O. Box 5",
+                    expected: "Dlouhá 12\nP. O. Box 5\n110 00 Praha\nHlavní město Praha\nČesko" },
+                { tag: "city only", address: "Dlouhá 12\nPraha\n\n\n\n", expected: "Dlouhá 12\nPraha" },
+            ]
+        }
+
+        function test_address(data) {
+            const page = createCard({ firstName: "Anna", addressDetails: [{ address: data.address }] })
+            const label = findText(page, "Dlouhá")
+            verify(label)
+            compare(label.text, data.expected)
+        }
+
         // The web site row opens the link in the browser, also when the address has no scheme
         function test_website_data() {
             return [
